@@ -1,289 +1,436 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>수학강사 이력서 - 주하늘</title>
-  <meta name="description" content="주하늘 수학강사 이력서" />
-  <link rel="stylesheet" href="styles.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="주하늘 수학 과외. 고등 내신, 수능, 수리논술과 과목별 예시 문제.">
+<title>주하늘 수학 | 수학 과외</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
+<link rel="stylesheet" href="tutor.css">
+<script>
+// Keep a fresh homepage entry at its natural top, without interfering with
+// deliberate user scrolling or direct links to the other sections.
+(() => {
+  if(location.hash && location.hash!=='#problems')return;
+  const html=document.documentElement;
+  const previous='scrollRestoration' in history?history.scrollRestoration:null;
+  let active=true,shown=false,animationDone=false;
+  html.classList.add('home-intro-top');
+  if(previous!==null)history.scrollRestoration='manual';
+  const fix=()=>{if(active&&(scrollY!==0||scrollX!==0))window.scrollTo(0,0);};
+  const events=['wheel','touchstart','pointerdown','keydown'];
+  const stop=()=>{
+    if(!active)return;active=false;html.classList.remove('home-intro-top');
+    if(previous!==null)history.scrollRestoration=previous;
+    for(const type of events)window.removeEventListener(type,stop,true);
+  };
+  for(const type of events)window.addEventListener(type,stop,{capture:true,passive:true});
+  window.addEventListener('hashchange',stop,{once:true});
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted){stop();return;}
+    shown=true;fix();if(animationDone)stop();
+  },{once:true});
+  document.addEventListener('DOMContentLoaded',fix,{once:true});
+  window.__homeIntroScroll={
+    fix,
+    finish(){animationDone=true;fix();if(shown)stop();}
+  };
+  // Avoid leaving manual scroll restoration active if a script fails.
+  setTimeout(()=>{if(active){fix();stop();}},8000);
+})();
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"></script>
+<script src="tutor.js" defer></script>
 </head>
+<body class="home-page">
+<header class="bar"><div class="wrap nav site-nav home-nav">
 
-<body>
-  <header class="container hero">
-    <section class="topcard" aria-label="프로필 명함">
-      <div class="identity">
-        <h1 class="name">주 하 늘</h1>
-        <p class="role">2003년생 / 수학 과외 교습자 / 대성마이맥 스타강사코리아 6기 연수생</p>
-
-        <p class="profile-meta">
-          서울과학고등학교 29기 조기입학 · 고려대학교(서울) 수학과 졸업
-          <span class="meta-sub">(평균평점 4.48/4.5)</span>
-        </p>
-
-        <a class="chip" href="tel:01056148685" title="전화번호">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
-              <rect x="7" y="3" width="12.5" height="18" rx="2"
-                    stroke="currentColor" stroke-width="1.8"/>
-              <line x1="10" y1="6" x2="16.5" y2="6"
-                    stroke="currentColor" stroke-width="1.6"
-                    stroke-linecap="round"/>
-              <circle cx="13.25" cy="18" r="1"
-                      fill="currentColor"/>
-            </svg>
-          </span>
-          <span class="chip-text">010-5614-8685</span>
-        </a>
-
-        <a class="chip" href="mailto:sshs29hanul@naver.com" title="이메일">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
-              <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-9Z" stroke="currentColor" stroke-width="1.8"/>
-              <path d="M5.5 7.5 12 12l6.5-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
-          <span class="chip-text">sshs29hanul@naver.com</span>
-        </a>
-
-        <a class="chip" href="assets/files/CV_260302.pdf" target="_blank" title="CV 다운로드">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
-              <path d="M6 3.5A1.5 1.5 0 0 1 7.5 2h6.8a1.5 1.5 0 0 1 1.06.44l3.2 3.2c.28.28.44.66.44 1.06V20.5A1.5 1.5 0 0 1 17.5 22h-10A1.5 1.5 0 0 1 6 20.5v-17Z" stroke="currentColor" stroke-width="1.8"/>
-              <path d="M14 2v4.5a1 1 0 0 0 1 1H19" stroke="currentColor" stroke-width="1.8"/>
-              <path d="M12 11v6m0 0-2.5-2.5M12 17l2.5-2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
-          <span class="chip-text">CV 다운로드</span>
-        </a>
+<a class="brand" href="index.html">주하늘 수학</a>
+<a class="button portal-link" href="portal.html">학생 자료실</a>
+<nav class="section-nav" aria-label="주 메뉴">
+  <a href="#problems">예시 문제</a>
+  <a href="#about">소개</a>
+  <a href="#contact">수업 문의</a>
+</nav>
+</div></header>
+<main>
+<section class="hero" id="problems" aria-labelledby="title"><div class="wrap">
+  <h1 id="title"><span>견고한 <em class="hero-foundation">하나의 초석</em>을 다지고</span><span>찬란한 <em class="hero-techniques">열 가지 기예</em>를 펼치자</span></h1>
+</div></section>
+<section class="section problems" aria-labelledby="problems-title"><div class="wrap">
+<div class="section-title"><h2 id="problems-title">예시 문제</h2></div>
+<div class="tabs" role="tablist" aria-label="예시 문제 선택">
+<button type="button" id="tab-polynomial-division" role="tab" aria-selected="false" aria-controls="polynomial-division" tabindex="-1">1. 공통수학Ⅰ</button>
+<button type="button" id="tab-circle" role="tab" aria-selected="false" aria-controls="circle" tabindex="-1">2. 공통수학Ⅱ</button>
+<button type="button" id="tab-translation" role="tab" aria-selected="false" aria-controls="translation" tabindex="-1">3. 공통수학Ⅱ·대수</button>
+<button type="button" id="tab-counting-sums" role="tab" aria-selected="false" aria-controls="counting-sums" tabindex="-1">4. 대수</button>
+<button type="button" id="tab-odd-polynomial" role="tab" aria-selected="false" aria-controls="odd-polynomial" tabindex="-1">5. 공통수학Ⅰ·미적분Ⅰ</button>
+<button type="button" id="tab-calculus" role="tab" aria-selected="true" aria-controls="calculus">6. 미적분Ⅰ</button>
+<button type="button" id="tab-symmetry" role="tab" aria-selected="false" aria-controls="symmetry" tabindex="-1">7. 확률과 통계</button>
+<button type="button" id="tab-grouping" role="tab" aria-selected="false" aria-controls="grouping" tabindex="-1">8. 확률과 통계</button>
+<button type="button" id="tab-area" role="tab" aria-selected="false" aria-controls="area" tabindex="-1">9. 미적분Ⅱ</button>
+<button type="button" id="tab-projection" role="tab" aria-selected="false" aria-controls="projection" tabindex="-1">10. 기하</button>
+</div>
+<div class="problem-panels">
+<article class="problem" id="polynomial-division" role="tabpanel" aria-labelledby="tab-polynomial-division" tabindex="0" hidden>
+  <div class="problem-copy">
+    <h3>1. 공통수학Ⅰ</h3>
+    <p>다항식 \((2x+1)^{11}\)을 \((x^2+x+1)\)로 나눈 나머지를 구하고, 그 과정을 서술하시오.</p>
+  </div>
+  <details class="disclosure">
+    <summary><span class="when-closed">해설 보기</span><span class="when-open">접기</span></summary>
+    <div class="solution solution-lesson">
+      <section class="solution-step">
+        <h4><span class="step-index">수순 ①</span> 거듭제곱의 나머지</h4>
+        <p>거듭제곱의 나머지를 구하는 데 적용되는 나머지의 연산에 대해 이해하여 봅시다.</p>
+        <div class="concept-box">
+          <h5>나머지 연산의 성질</h5>
+          <p>□를 △로 나눈 나머지를 \(\square\mathbin{\%}\triangle\)로 표기하자.</p>
+          <p>정수 \(a,b,c\;(c&gt;0)\)에 대하여 다음이 성립한다.</p>
+          <div class="formula-line"><span>①</span><div>\(\displaystyle (a\pm b)\mathbin{\%}c=((a\mathbin{\%}c)\pm(b\mathbin{\%}c))\mathbin{\%}c.\)</div></div>
+          <div class="formula-line"><span>②</span><div>\(\displaystyle (a\times b)\mathbin{\%}c=((a\mathbin{\%}c)\times(b\mathbin{\%}c))\mathbin{\%}c.\)</div></div>
+          <p>위 식에서 \(a,b,c\)의 자리에 각각 다항식 \(P(x),Q(x),R(x)\;(R(x)\ne0)\)을 넣어도 성립한다.</p>
         </div>
-      </div>
+        <p>질문은 \(P_n(x)=(2x+1)^n\mathbin{\%}(x^2+x+1)\)로 주어질 때 \(P_{11}(x)\)를 계산하라는 것인데, 나머지 연산의 성질에 따르면 모든 자연수 \(m,n\)에 대하여</p>
+        <div class="solution-equation">\[
+          P_{m+n}(x)=(P_m(x)\times P_n(x))\mathbin{\%}(x^2+x+1)
+        \]</div>
+        <p>이 항상 성립하고 있는 구조임을 파악할 수 있습니다.</p>
+      </section>
+      <section class="solution-step">
+        <h4><span class="step-index">수순 ②</span> 반복성 찾기</h4>
+        <p>거듭제곱의 횟수가 증가하는 수열에서는 반복적인 규칙성을 찾는 것이 도움이 될 때가 많습니다.</p>
+        <div class="solution-equation">\[
+          (2x+1)^2\mathbin{\%}(x^2+x+1)=-3
+        \]</div>
+        <p>임을 계산을 통해 발견합시다. 이로부터 다시금 나머지 연산의 성질에 따라</p>
+        <div class="solution-equation">\[
+          (2x+1)^{2n}\mathbin{\%}(x^2+x+1)=(-3)^n
+        \]</div>
+        <p>이 각 자연수 \(n\)에 대해 성립함을 알 수 있는 것입니다. 따라서</p>
+        <div class="solution-equation">\[
+          \begin{aligned}
+          &(2x+1)^{11}\mathbin{\%}(x^2+x+1)\\
+          &\quad=(-3)^5\times(2x+1)\\
+          &\quad=-486x-243
+          \end{aligned}
+        \]</div>
+        <p>임을 확인할 수 있습니다.</p>
+      </section>
+      <section class="solution-step solution-aside">
+        <h4>별해 <span class="solution-subheading">– 규칙에 의존하지 않는다면?</span></h4>
+        <p>반복성을 사용하지 않고도 지수가 큰 나머지를 빠르게 계산하는 과정은 있습니다. 이를 통해 문제를 빠르게 해결해 봅시다.</p>
+        <ol class="circled-list">
+          <li>\((2x+1)\)을 제곱하고 \((x^2+x+1)\)로 나눈 나머지는 \((2x+1)^2\mathbin{\%}(x^2+x+1)\)입니다.</li>
+          <li>①의 결과를 다시 제곱하고 나머지를 취하면 \((2x+1)^4\mathbin{\%}(x^2+x+1)\)을 얻습니다.</li>
+          <li>②의 결과를 다시 제곱하고 나머지를 취하면 \((2x+1)^8\mathbin{\%}(x^2+x+1)\)을 얻습니다.</li>
+          <li>\(11\)의 이진법 표기를 감안하여 \(11=8+2+1\)로 표현할 수 있으므로, \((2x+1)\), ①의 결과, ③의 결과를 곱한 뒤 나머지를 취하면 답입니다.</li>
+        </ol>
+      </section>
+      <section class="solution-step solution-aside">
+        <h4>나머지 연산의 성질에 관해</h4>
+        <p>왜 갑자기 ‘나머지 연산의 성질’이라고 하는 배우지도 않는 성질이 중요한 과정이 되었을까요? 이는 사실 다항식의 나눗셈에서 자연스럽게 얻어지는 성질이기 때문입니다. 다항식 \(A(x),B(x)\)가 각각</p>
+        <div class="solution-equation">\[
+          \begin{aligned}
+          A(x)&=Q_1(x)\times P(x)+R_1(x)\\
+          B(x)&=Q_2(x)\times P(x)+R_2(x)
+          \end{aligned}
+        \]</div>
+        <p>일 때, \(A(x)B(x)\)를 전개한 뒤 \(P(x)\)로 나눈 나머지를 구해 봅시다.</p>
+        <p>전개된 항들 가운데 \(P(x)\)를 인수로 갖는 항들은 나머지에 영향을 미치지 않기 때문에</p>
+        <div class="solution-equation">\[
+          [A(x)B(x)]\mathbin{\%}P(x)
+          =[R_1(x)R_2(x)]\mathbin{\%}P(x)
+        \]</div>
+        <p>가 성립하게 됩니다. 이것은 성질 ‘곱의 나머지는 나머지끼리의 곱의 나머지와 같다’를 설명합니다.</p>
+        <p>\(A(x)=Q_1(x)\times P(x)+R_1(x)\)와 같이 다항식의 나눗셈을 수행할 수 있다는 점이 성질의 원리이자 근간이 됩니다. 이는 물론 다항식 단원에서 활용하는 제일 중요한 성질 중 하나로, 나머지정리나 인수정리 등도 모두 이를 통해 설명됩니다.</p>
+      </section>
+    </div>
+  </details>
+</article>
+<article class="problem" id="circle" role="tabpanel" aria-labelledby="tab-circle" tabindex="0" hidden>
+  <div class="problem-copy"><h3>2. 공통수학Ⅱ</h3><p>이차함수 \(y=kx^2+x\)의 그래프와 원 \((x+3)^2+(y-3)^2=18\)이 세 점에서 만난다. 세 교점의 \(x\)좌표를 작은 순서대로 \(a,0,c\)라 하자. \(a&lt;-1\), \(0&lt;c&lt;1\)을 만족시키는 모든 정수 \(k\)의 합을 구하시오.</p></div>
+  <details class="disclosure"><summary><span class="when-closed">해설 보기</span><span class="when-open">접기</span></summary>
+    <div class="solution"><h4>교점을 직접 구하는 대신 경계에서 부호를 보자</h4>
+<p>포물선의 식을 원에 대입해 정리하면 \(x^2D(x)=0\)이며, \(D(x)=(kx+1)^2+1-6k\)이다. 원점 이외에 서로 다른 두 교점이 있으려면 \(6k-1&gt;0\)이므로 정수 \(k\)는 \(1\) 이상이다. 이때 \(D(0)=2-6k&lt;0\)이므로 나머지 두 근은 \(0\)의 양쪽에 하나씩 있다.</p>
+<p>따라서 \(a&lt;-1\)은 \(D(-1)&lt;0\)과, \(c&lt;1\)은 \(D(1)&gt;0\)과 동치이다. 각각 \(k^2-8k+2&lt;0\), \(k^2-4k+2&gt;0\)이므로 \(k=4,5,6,7\)이다. \(k\)가 바뀌어 포물선이 움직여도, 두 교점이 기준선을 넘었는지는 이 부호로 판정할 수 있다.</p>
+<p><strong>답</strong> 22</p></div>
+  </details>
+</article>
+<article class="problem" id="translation" role="tabpanel" aria-labelledby="tab-translation" tabindex="0" hidden>
+  <div class="problem-copy">
+    <h3>3. 공통수학Ⅱ·대수</h3>
+    <p>\(a&gt;1\)이라 하자. 직사각형 \(ABCD\)의 꼭짓점 \(A,B\)는 (가)의 두 그래프에 모두 놓이고, \(C,D\)는 (나)의 두 그래프에 모두 놓인다.</p>
+    <ul>
+      <li>(가) \(y=a^x\), \(y=2x^2-\frac72x+3\)</li>
+      <li>(나) \(y=\log_a(x-\frac14)-\frac14\), \(y=2x^2-\frac{15}{2}x+\frac{15}{2}\)</li>
+    </ul>
+    <p>\(a^3=\frac qp\)를 기약분수로 나타냈을 때 \(p+q\)를 구하시오.</p>
+    <p class="label">2027학년도 9월 모의평가 공통 22번</p>
+  </div>
+  <details class="disclosure"><summary><span class="when-closed">해설 보기</span><span class="when-open">접기</span></summary>
+    <div class="solution">
+      <h4>포물선 두 개가 서로 다른 두 점을 공유할 수 있을까?</h4>
+      <p>\(AB\) 쪽 포물선을 \(y=P(x)\)라 하면 \(DC\) 쪽 포물선은 \(y=P(x-1)-1\)이다. 직사각형은 평행사변형이므로 \(A\)에서 \(D\)로, \(B\)에서 \(C\)로 가는 이동량이 같다. 그 이동량을 \((h,k)\)라 하면, 첫 포물선을 \((h,k)\)만큼 옮긴 그래프도 \(D,C\)를 지난다.</p>
+      <p>이동시킨 두 포물선의 식은 최고차항이 같아서 차가 일차 이하의 다항식이다. 서로 다른 두 점 \(D,C\)에서 차가 0이므로 그 차는 항등적으로 0이다. 따라서 두 그래프가 일치하고, \(x\)의 계수와 상수항을 비교하면 \(h=1,\ k=-1\)이다. 이로써 \(A\)는 \(D\)에, \(B\)는 \(C\)에 대응함이 정해진다.</p>
+      <h4>지수함수와 로그함수 조건을 한 직선으로 모으자</h4>
+      <p>\(A,B\) 중 한 점을 \((x,y)\)라 하면 대응점은 \((x+1,y-1)\)이다. 두 함수에 대입하면 \(a^x=y\), \(a^{y-3/4}=x+3/4\)이다. \(u=x,\ v=y-3/4\)로 놓으면 \(a^u=v+3/4,\ a^v=u+3/4\)이다. \(a^x\)가 증가하므로 \(u,v\)가 서로 다르면 두 변의 대소가 반대로 된다. 따라서 \(u=v\), 곧 \(y=x+3/4\)이다.</p>
+      <p>이 직선과 첫 포물선의 교점에서 \(8x^2-18x+9=0\)이므로 \(x=3/4,\ 3/2\)이다. \(x=3/4\)에서 \(a^{3/4}=3/2\)이므로 \(a^3=81/16\)이다.</p>
+      <p><strong>답</strong> 97</p>
+    </div>
+  </details>
+</article>
+<article class="problem" id="counting-sums" role="tabpanel" aria-labelledby="tab-counting-sums" tabindex="0" hidden>
+  <div class="problem-copy"><h3>4. 대수</h3><ol>
+<li>자연수 \(N\)에 대하여 \(\sum_{n=1}^{N} n\,2^n\)을 구하시오.</li>
+<li>제1사분면에서 곡선 \(y=100/x\)보다 아래에 있는 정수 좌표의 점의 개수를 구하시오.</li>
+</ol></div>
+  <details class="disclosure"><summary><span class="when-closed">해설 보기</span><span class="when-open">접기</span></summary>
+    <div class="solution"><h4>어떤 기준으로 묶으면 계산이 짧아질까?</h4>
+<p>첫째, \(n\)을 \(1\)의 합으로 풀어 합의 순서를 바꾸면 \(\sum_{j=1}^N\sum_{n=j}^N 2^n\)이다. 안쪽 합이 \(2^{N+1}-2^j\)이므로 전체는 \((N-1)2^{N+1}+2\)이다.</p>
+<p>둘째, 조건은 \(xy\le 99\)이다. \(x\le y\)인 점만 먼저 세면 \(x\)는 \(1\)부터 \(9\)까지이고, 각 \(x\)에서 \(y=x,\ldots,\lfloor 99/x\rfloor\)이다. 이 합은 241이다. 좌표를 바꾼 점까지 세고, 두 번 센 대각선 위의 점 9개를 한 번 빼면 \(2\cdot241-9=473\)이다.</p></div>
+  </details>
+</article>
+<article class="problem" id="odd-polynomial" role="tabpanel" aria-labelledby="tab-odd-polynomial" tabindex="0" hidden>
+  <div class="problem-copy"><h3>5. 공통수학Ⅰ·미적분Ⅰ</h3><p>실수 계수의 홀수차 다항식에는 항상 실수 계수인 일차인수가 존재함을 보이시오. 사잇값정리를 이용한 설명과 복소근을 이용한 설명을 각각 쓰시오.</p></div>
+  <details class="disclosure"><summary><span class="when-closed">해설 보기</span><span class="when-open">접기</span></summary>
+    <div class="solution"><h4>그래프의 양 끝과 복소근의 짝</h4>
+<p>최고차항의 차수가 홀수이므로 충분히 큰 양수 \(t\)에 대해 \(P(t)\)와 \(P(-t)\)의 부호는 서로 다르다. 다항함수는 연속이므로 사잇값정리에 따라 그 사이에 실근 \(r\)이 있다. 인수정리에 의해 \(x-r\)은 인수다.</p>
+<p>복소수 범위에서는 대수학의 기본정리에 의해 중복도를 포함해 차수만큼 근이 있다. 실수 계수라서 비실수 근은 켤레복소수끼리 같은 중복도로 짝을 이룬다. 따라서 전체 근이 홀수 개라면 실근이 하나 이상 있어야 한다.</p></div>
+  </details>
+</article>
+<article class="problem featured-problem" id="calculus" role="tabpanel" aria-labelledby="tab-calculus" tabindex="0">
+  <div class="problem-copy">
+    <h3>6. 미적분Ⅰ</h3>
+    <p>다항함수 <span data-tex="f"><i>f</i></span>와 실수 <span data-tex="a"><i>a</i></span>, 양의 정수 <span data-tex="k"><i>k</i></span>에 대하여 다음 두 조건이 서로 동치임을 설명하시오.</p>
+    <ol class="problem-conditions">
+      <li><span data-tex="x=a"><i>x</i> = <i>a</i></span>는 <span data-tex="f(x)-f(a)=0"><i>f</i>(<i>x</i>) − <i>f</i>(<i>a</i>) = 0</span>의 <span data-tex="(k+1)">(<i>k</i> + 1)</span>중근이다.</li>
+      <li><span data-tex="x=a"><i>x</i> = <i>a</i></span>는 <span data-tex="f'(x)=0"><i>f</i>′(<i>x</i>) = 0</span>의 <span data-tex="k"><i>k</i></span>중근이다.</li>
+    </ol>
 
-      <div class="avatar" role="img" aria-label="증명사진 자리">
-        <div class="avatar-inner">
-          <img class="avatar-img" src="assets/images/profile.jpg" alt="주하늘 증명사진" />
-        </div>
-      </div>
-    </section>
-  </header>
+  <!-- Set data-video-src to the exported animation file. The poster attribute is optional. -->
+  <video class="lesson-video" controls playsinline preload="metadata" data-video-src="" aria-label="미분과 중근 설명 영상" hidden></video>
+  <figure class="root-figure">
+    <div class="root-graphs">
+      <div><span>미분 전</span><canvas id="root-before" role="img" aria-label="삼중근을 가지는 y = x의 세제곱 그래프"></canvas></div>
+      <div><span>미분 후</span><canvas id="root-after" role="img" aria-label="이중근을 가지는 y = 3 곱하기 x의 제곱 그래프"></canvas></div>
+    </div>
+    <figcaption><span><i>f</i>(<i>x</i>) = <i>x</i><sup>3</sup></span><span><i>f</i>′(<i>x</i>) = 3<i>x</i><sup>2</sup></span></figcaption>
+  </figure>
+  </div>
+  <details id="answer-calculus" class="disclosure"><summary><span class="when-closed">해설 보기</span><span class="when-open">접기</span></summary><div class="solution">
+    <h4><i>x</i> − <i>a</i>의 가장 낮은 차수에 주목하자</h4>
+    <p><i>f</i>가 상수함수이면 두 식이 모두 항등적으로 0이어서 유한한 중복도를 갖지 않는다. 이제 <i>f</i>가 상수함수가 아니라고 하자.</p>
+    <p><i>f</i>(<i>x</i>) − <i>f</i>(<i>a</i>) = (<i>x</i> − <i>a</i>)<sup><i>m</i></sup><i>g</i>(<i>x</i>)로 쓰자. 여기서 <i>m</i> ≥ 1이고 <i>g</i>(<i>a</i>) ≠ 0이다. 양변을 미분하면</p>
+    <p class="proof-equation"><span data-tex="f'(x)=(x-a)^{m-1}[mg(x)+(x-a)g'(x)]"><i>f</i>′(<i>x</i>) = (<i>x</i> − <i>a</i>)<sup><i>m</i>−1</sup>[<i>m</i><i>g</i>(<i>x</i>) + (<i>x</i> − <i>a</i>)<i>g</i>′(<i>x</i>)]</span></p>
+    <p>대괄호 안의 식은 <i>x</i> = <i>a</i>에서 <i>m</i><i>g</i>(<i>a</i>) ≠ 0이다. 따라서 <i>f</i>′에서 <i>x</i> − <i>a</i>의 지수는 정확히 <i>m</i> − 1이다. 그러므로 <i>m</i> = <i>k</i> + 1일 조건과 그 지수가 <i>k</i>일 조건은 서로 같다.</p>
+  </div></details>
+</article>
+<article class="problem" id="symmetry" role="tabpanel" aria-labelledby="tab-symmetry" tabindex="0" hidden>
+  <div class="problem-copy"><h3>7. 확률과 통계</h3><p>\(1,2,3,4,5\) 중에서 중복을 허용하여 네 수를 골라 순서대로 나열한다. 합이 \(10\)인 나열과 \(14\)인 나열을 각각 세고, 두 경우의 수가 같은 이유를 설명하시오.</p></div>
+  <details class="disclosure"><summary><span class="when-closed">해설 보기</span><span class="when-open">접기</span></summary>
+    <div class="solution"><h4>하나를 세고, 다른 하나는 대응시키자</h4>
+<p>합이 10인 나열에서 각 자리의 수를 1씩 줄이자. 그러면 합이 6이고 각 수가 0 이상 4 이하인 순서 있는 네 수를 세면 된다.</p>
+<p>상한을 잠시 빼고 합이 6인 음이 아닌 정수의 나열을 중복조합으로 세면 \(\binom{9}{3}=84\)가지다. 특정 자리의 값이 5 이상이면 그 자리에서 5를 빼고 합이 1인 나열을 세므로 \(\binom{4}{3}=4\)가지다. 두 자리가 동시에 5 이상일 수 없으므로 \(84-4\cdot4=68\)가지가 남는다.</p>
+<p>자리 순서를 유지하며 각 수를 \(x\mapsto 6-x\)로 바꾸면 합이 \(24-10=14\)가 된다. 같은 변환을 한 번 더 적용하면 원래 나열로 돌아오므로 두 경우 사이에 일대일대응이 성립한다.</p>
+<p><strong>답</strong> 각각 68가지</p></div>
+  </details>
+</article>
+<article class="problem" id="grouping" role="tabpanel" aria-labelledby="tab-grouping" tabindex="0" hidden>
+  <div class="problem-copy"><h3>8. 확률과 통계</h3><p>함수 \(f:\{1,2,\ldots,7\}\to\{1,2,\ldots,6\}\) 중 치역의 원소가 정확히 5개이고 다음을 만족시키는 것의 개수를 구하시오.</p>
+  <p>\(f(1)\le f(2)\le f(3)\le f(4)\le f(5)&lt;f(6)&lt;f(7)\)</p></div>
+  <details class="disclosure"><summary><span class="when-closed">해설 보기</span><span class="when-open">접기</span></summary>
+    <div class="solution"><h4>양쪽의 경계에서 가운데 값을 결정하자</h4>
+<p>\(a=f(3),\,b=f(5)\)라 하고, \(f(1),f(2),f(3)\)에 등장하는 서로 다른 값의 수를 \(L\)이라 하자. 오른쪽에는 서로 다른 값이 항상 세 개 있고, \(f(6),f(7)\)을 정하는 방법은 \(\binom{6-b}{2}\)가지다.</p>
+<ul>
+  <li>\(a=b\)이면 양쪽에 공통인 값은 \(a\) 하나이고 \(f(4)=a\)다. 따라서 \(L=3\)이어야 하며 왼쪽을 정하는 방법은 \(\binom{a-1}{2}\)가지다.</li>
+  <li>\(a&lt;b\)이면 양쪽 값은 겹치지 않는다. \(L=1\)이면 \(a&lt;f(4)&lt;b\)에서 새 값을 하나 고른다. \(L=2\)이면 이미 서로 다른 값이 다섯 개이므로 \(f(4)\)는 \(a,b\) 중 하나다. 이때 왼쪽에는 \(a\)보다 작은 값 하나가 더 있어야 하고, 그 값이 한 번 나오는 경우와 두 번 나오는 경우가 있어 \(2(a-1)\)가지다.</li>
+</ul>
+<p>그래서 \(a&lt;b\)일 때에는 오른쪽 선택마다 \((b-a-1)+4(a-1)\)가지가 생긴다. \(b=1,2,3,4\)마다 \(a\le b\)인 경우를 합치면 각각 \(0,0,18,18\)가지다.</p>
+<p><strong>답</strong> 36가지</p></div>
+  </details>
+</article>
+<article class="problem" id="area" role="tabpanel" aria-labelledby="tab-area" tabindex="0" hidden>
+  <div class="problem-copy"><h3>9. 미적분Ⅱ</h3><p>실수 \(a&lt;b\)와 양의 정수 \(n,m\)에 대하여 \(a\le x\le b\)에서 \(y=(x-a)^n(b-x)^m\)의 그래프의 개형을 그리고, 그래프와 \(x\)축이 둘러싼 넓이를 구하시오.</p></div>
+  <details class="disclosure"><summary><span class="when-closed">해설 보기</span><span class="when-open">접기</span></summary>
+    <div class="solution"><h4>구간을 표준화하고 부분적분을 반복하자</h4>
+<p>양 끝점에서 함수값은 0이고 사이에서는 양수다. 도함수의 부호는 \(n(b-x)-m(x-a)\)의 부호와 같으므로 \(x=(nb+ma)/(n+m)\)까지 증가하고 그 뒤에는 감소한다.</p>
+<p>\(t=(x-a)/(b-a)\)로 치환하면 넓이는 \((b-a)^{n+m+1}I_{n,m}\)이고 \(I_{n,m}=\int_0^1 t^n(1-t)^m\,dt\)이다. 부분적분하면 \(I_{n,m}=\frac{n}{m+1}I_{n-1,m+1}\)이다. 이를 반복하고 \(I_{0,n+m}=1/(n+m+1)\)을 대입한다.</p>
+<p><strong>넓이</strong> \(\displaystyle (b-a)^{n+m+1}\frac{n!\,m!}{(n+m+1)!}\)</p></div>
+  </details>
+</article>
+<article class="problem" id="projection" role="tabpanel" aria-labelledby="tab-projection" tabindex="0" hidden>
+  <div class="problem-copy">
+    <h3>10. 기하</h3>
+    <p>삼각형 \(ABC\)에서 \(AB=AC=2\)이고 \(\angle CAB\)는 둔각이다. \(AB\)의 수직이등분선 위에 있는 점 \(D\)에 대해 다음 두 식이 성립한다.</p>
+    <ul>
+      <li>\(\overrightarrow{BA}\cdot\overrightarrow{BC}=\overrightarrow{CB}\cdot\overrightarrow{CD}\)</li>
+      <li>\(2\overrightarrow{AC}\cdot\overrightarrow{AD}=\overrightarrow{DA}\cdot\overrightarrow{DB}\)</li>
+    </ul>
+    <p>점 \(X\)가 \(AB\)를 지름으로 하는 원 위를 움직일 때, \(\overrightarrow{DX}\cdot\overrightarrow{BC}\)의 최댓값과 최솟값을 각각 \(M,m\)이라 하자. \(|Mm|=\frac qp\)를 기약분수로 나타냈을 때 \(p+q\)를 구하시오.</p>
+    <p class="label">2027학년도 6월 모의평가 기하 30번</p>
+  </div>
+  <details class="disclosure"><summary><span class="when-closed">해설 보기</span><span class="when-open">접기</span></summary>
+    <div class="solution">
+      <h4>첫 내적은 \(BC\) 방향으로 읽자</h4>
+      <p>\(BC\)의 중점을 \(K\)라고 하자. 첫 조건을 정리하면 \((\overrightarrow{BA}+\overrightarrow{CD})\cdot\overrightarrow{BC}=0\)이다. 괄호 안은 \(\overrightarrow{KA}+\overrightarrow{KD}\)이고 \(KA\perp BC\)이므로, \(D\)도 \(K\)를 지나고 \(BC\)에 수직인 직선 \(AK\) 위에 놓인다.</p>
+      <h4>두 번째 내적은 \(AD\) 방향으로 읽자</h4>
+      <p>\(AD\)의 직선에 \(B,C\)를 정사영하면 모두 \(K\)에 내려온다. \(A\)를 원점, \(A\)에서 \(K\) 쪽을 양의 방향으로 하는 직선 좌표를 잡고 \(K,D\)의 좌표를 \(t,d\)라 하자. 두 번째 조건은 \(2td=d(d-t)\)이므로 \(d=3t\)이다. 여기서 \(D\ne A\)인 것은 \(D\)가 \(AB\)의 수직이등분선 위에 있기 때문이다.</p>
+      <p>\(DA=DB\)에 피타고라스 정리를 적용하면 \(d^2=(d-t)^2+BK^2\)이고 \(BK^2=4-t^2\)이므로 \(dt=2\)이다. 따라서 \(t^2=2/3\), \(BC^2=4BK^2=40/3\)이다.</p>
+      <h4>움직이는 점도 \(BC\) 방향 성분만 남기자</h4>
+      <p>\(AB\)의 중점을 \(O\)라 하면, \(BC\) 위에서 \(D\)의 정사영은 \(K\), \(O\)의 정사영은 \(BK\)의 중점이다. 따라서 \(\overrightarrow{DO}\cdot\overrightarrow{BC}=-BC^2/4=-10/3\)이다.</p>
+      <p>\(\overrightarrow{DX}=\overrightarrow{DO}+\overrightarrow{OX}\)이고 원의 반지름은 1이므로, \(\overrightarrow{OX}\cdot\overrightarrow{BC}\)의 양 끝값은 \(\pm BC\)이다. 따라서 두 극값의 곱은 \((-10/3)^2-BC^2=-20/9\)이다.</p>
+      <p><strong>답</strong> 29</p>
+    </div>
+  </details>
+</article>
+</div>
+</div></section>
+<section class="section about" id="about"><div class="wrap">
+<div class="section-title"><h2 id="credentials-title">강사 소개</h2></div>
+<div class="credentials">
+  <div class="instructor-profile">
+    <div>
+      <p class="instructor-name">주하늘</p>
+      <p class="instructor-role"><span data-birth-year="2003">24세</span> / 수학 과외</p>
+    </div>
+    <img src="assets/images/profile.jpg" alt="주하늘 증명사진" loading="lazy">
+  </div>
+  <ul class="credentials-list" aria-labelledby="credentials-title">
+    <li><strong>서울과학고등학교</strong> <span>29기 조기입학 · 졸업</span></li>
+    <li><strong>고려대학교 수학과</strong> <span>졸업 · GPA 4.48 / 4.5</span></li>
+    <li><strong>대성마이맥</strong> <span>스타강사코리아 선발(2026)</span></li>
+  </ul>
+  <div class="credentials-extra">
+    <details id="career-details" class="disclosure"><summary><span class="when-closed">수상 및 상세 이력 보기</span><span class="when-open">접기</span></summary>
+      <ul class="awards-list">
+        <li>
+          <h4>대학생수학경시대회</h4>
+          <p>제41회 은상 / 제40회 은상 / 제39회 은상</p>
+          <p class="award-source">대한수학회</p>
+        </li>
+        <li>
+          <h4>Simon Marais Mathematics Competition</h4>
+          <p class="competition-result">2022 East Division Individual Round · <span>5th<a href="https://www.simonmarais.org/east-division1.html" aria-label="Simon Marais 대회 결과">[링크]</a></span></p>
+        </li>
+        <li>
+          <h4>교내 연구발표/경시대회</h4>
+          <p>2019 졸업논문발표대회 수학부문 최우수상</p>
+          <p>2018 과학탐구발표대회 수학부문 우수상</p>
+          <p>2018 교내 수학경시대회 동상 (4위/121명)</p>
+          <p class="award-source">서울과학고등학교</p>
+        </li>
+        <li>
+          <h4>한국수학올림피아드</h4>
+          <p>제31회 고등부 1차 금 / 2차 동</p>
+          <p>제30회 중등부 1차 금 / 2차 동</p>
+          <p class="award-source">대한수학회</p>
+        </li>
+        <li class="minor-award">
+          <h4>solved.ac Master Tier</h4>
+          <p>알고리즘 문제 해결(프로그래밍) 랭킹 사이트</p>
+        </li>
+        <li class="minor-award">
+          <p>New TEPS 480점 (2022.03) / 군 만기제대 (예비역) </p>
+        </li>
+      </ul>
+      <a class="text-link" href="legacy-original.html" hidden>전체 이력서 보기</a>
+    </details>
+  </div>
+</div>
 
-  <main class="container">
-    <section class="card" id="plan">
-      <div class="accordion" aria-label="학력, 수상, 이력">
-        <details class="acc-item">
-          <summary class="acc-title">1) 학적사항</summary>
-          <div class="acc-body">
-            <p>
-              · 2020.03 - 2024.08*: 고려대학교(서울) 수학과 (졸업, 심화전공)
-            </p>
-            <p class="note">
-              * 특기자전형 입학
-            </p>
-            <p class="note">
-              * 복수전공 진입 포기로 인해 수료 이후 1개 학기 뒤 자동 졸업 처리되었음
-            </p>
-            <p>
-              · 2017.03 - 2020.02 : 서울과학고등학교 (졸업)
-            </p>
-            <p>
-              · 2016.03 - 2017.02 : 강일중학교 (조기졸업)
-            </p>
-            <p>
-              · 2010.03 - 2016.02 : 서울명일초등학교 (졸업)
-            </p>
-          </div>
-        </details>
-        <details class="acc-item">
-          <summary class="acc-title">2) 주요 수상</summary>
-          <div class="acc-body">
-            <p>
-              · 2023 : 제41회 <strong>대학생수학경시대회</strong>(수학전공부문) 은상
-            </p>
-            <p class="note">
-              대한수학회
-            </p>
-            <p>
-              · 2022 : <strong>Simon Marais Mathematics Competition</strong> East Division 개인분야 5위
-              <a href="https://www.simonmarais.org/east-division1.html" target="_blank">
-                [결과 링크]
-              </a>
-            </p>
-            <p class="note">
-              The Simon Marais Mathematics Competition Team
-            </p>
-            <p>
-              · 2022 : 제40회 <strong>대학생수학경시대회</strong>(수학전공부문) 은상
-            </p>
-            <p class="note">
-              대한수학회
-            </p>
-            <p>
-              · 2020 : 제39회 <strong>대학생수학경시대회</strong>(수학전공부문) 은상
-            </p>
-            <p class="note">
-              대한수학회
-            </p>
-            <p>
-              · 2019 : 교내 <strong>졸업논문발표대회</strong> 수학부문 최우수상
-            </p>
-            <p class="note">
-              서울과학고등학교
-            </p>
-            <p>
-              · 2018 : 교내 <strong>과학탐구발표대회</strong>(과제연구) 수학부문 우수상
-            </p>
-            <p class="note">
-              서울과학고등학교
-            </p>
-            <p>
-              · 2018 : 교내 <strong>수학경시대회</strong> 동상 (4위 / 121명)
-            </p>
-            <p class="note">
-              서울과학고등학교
-            </p>
-            <p>
-              · 2017 : 제31회 <strong>한국수학올림피아드</strong>(KMO) 고등부 1차 금, 2차 동
-            </p>
-            <p class="note">
-              대한수학회
-            </p>
-            <p>
-              · 2016 : 제30회 <strong>한국수학올림피아드</strong>(KMO) 중등부 1차 금, 2차 동
-            </p>
-            <p class="note">
-              대한수학회
-            </p>
-            <p>
-              * 2022.07 정보처리기능사 취득
-            </p>
-            <p class="note">
-              한국산업인력공단
-            </p>
-            <p>
-              * 2022.03 New TEPS 480점
-            </p>
-            <p class="note">
-              TEPS 관리위원회
-            </p>
-          </div>
-        </details>
-        <details class="acc-item">
-          <summary class="acc-title">3) 주요 이력</summary>
-          <div class="acc-body">
-            <p>
-              · 2026.01 ~ &nbsp;&nbsp;(현재) : <strong>대성마이맥 스타강사코리아 6기 연수생 활동</strong>
-            </p>
-            <p>
-              · 2026.01 ~ &nbsp;&nbsp;(현재) : 청담 중등KMO, 고등 선행 과외
-            </p>
-            <p>
-              · 2025.09 ~ &nbsp;&nbsp;(현재) : 대치 수능 수학 과외
-            </p>
-            <p class="note">
-              * 전역 직후 성사; 선택과목 미적분 포함 사설모의고사 리뷰.
-            </p>
-            <p class="note-indent">
-              3~2등급 → 1문제 못 미친 2등급, 2027 수능 재수 관리 중
-            </p>
-            <p>
-              · 2024.03 ~ 2025.09 : 군 복무
-            </p>
-            <p class="note">
-              * 육군 특기병, 신호정보 관련 연구, 병장 만기전역
-            </p>
-            <p>
-              · 2021.06 ~ 2024.01 : 창의재단 《대학생 수학 멘토링》 사업 멘토
-              <a href="portfolio/JKhigh.html">
-                [상세]
-              </a>
-            </p>
-            <p>
-              · 2021.11 ~ 2023.02 : 위상수학 및 딥러닝 LAB
-            </p>
-            <p class="note">
-              * 매듭이론 《The Knot Book》, 《Knots and Links》 도서 세미나에 참여하며 학부생으로 가입
-              <a href="assets/files/매듭이론세미나_자료모음.pdf" target="blank">
-                [제작 자료 모음]
-              </a>
-            </p>
-            <p class="note-indent">
-              딥러닝/강화학습 세미나 참여, Image Stitching 모델 제작 프로젝트 참여
-            </p>
-            <p class="note-indent">
-              블록체인과 가상화폐를 주제로 학부연구생 프로그램 활동 참여, 교수님의 타 대학 발표 자료 보완
-            </p>
-            <p>
-              · 2022.07 ~ 2022.08 : 영재고생 AP Calculus 과외
-            </p>
-            <p>
-              · 2022.02 ~ 2022.06 : 영재고 입시 준비생 과외
-            </p>
-            <p class="note">
-              * 학원 교재 복습 보조.
-            </p>
-            <p class="note-indent">
-              "아이의 성향에 맞게 수업을 잘 해 주시고 계십니다",
-              "수학 재미를 더욱 느끼게 해 주시고, 아이가 학원선생님보다 풀이가 더 좋고 이해가 잘 된다고 하며
-              선생님을 잘 따르고 수업 시간을 길게 해도 힘들어하지 않습니다" 등 리뷰 표현
-            </p>
-            <p>
-              · 2021.03 ~ 2021.06 : 교내 KUPT(Peer Tutoring) 멘토링 활동 튜터
-              <a href="portfolio/KUPT.html">
-                [상세]
-              </a>
-            </p>
-          </div>
-        </details>
-        <details class="acc-item">
-          <summary class="acc-title">4) 활동 및 기타 이력</summary>
-          <div class="acc-body">
-            <p>
-              · 2025.11 ~ &nbsp;&nbsp;(현재) : 문제-테크닉 연결 데이터베이스 개발 및 적재
-              <a href="portfolio/Database.html">
-                [상세]
-              </a>
-            </p>
-            <p>
-              · 2025.10 ~ &nbsp;&nbsp;(현재) : 개인 유튜브 채널 개설 및 강의 연습 진행
-              <a href="https://www.youtube.com/@%EC%A3%BC%ED%95%98%EB%8A%98-v4u" target="_blank">
-                [채널 링크]</a>
-              <a href="portfolio/Youtube.html">
-                [상세]
-              </a>
-            </p>
-            <p>
-              · 2023.03 ~ &nbsp;&nbsp;(현재) : 알고리즘 문제 해결 사이트 《백준》 내 활동
-            </p>
-            <p class="note">
-              * 랭킹 사이트 《Solved.ac》 기준 Master tier 달성
-              <a href="https://solved.ac/profile/sshs29hanul" target="_blank">
-                [프로필 링크]
-              </a>
-            </p>
-            <p class="note-indent">
-              최고 랭킹 국내 45위
-            </p>
-            <p>
-              · 2023.03 ~ 2024.02 : 사이버국방학과 수학 및 알고리즘 동아리 《MatKor》
-              <a href="portfolio/MatKor.html">
-                [상세]
-              </a>
-            </p>
-            <p>
-              · 2020.04 ~ 2024.02 : 학과 내 수학 탐구 동아리 《서로소》
-              <a href="portfolio/Coprime.html">
-                [상세]
-              </a>
-            </p>
-            <p>
-              · 2021.03 ~ 2023.12 : 신라문화장학재단 장학생(2021-1학기 ~ 2023-2학기)
-            </p>
-          </div>
-        </details>
-      </div>
+<section class="about-group" aria-labelledby="experience-title">
+  <h3 id="experience-title">과외 이력</h3>
+  <p class="experience-lead">과외 4년 차 · 중고등 수학 지도</p>
+  <div class="case-list">
+    <article class="student-case">
+      <h4>영재고 입시를 준비한 학생 (2022)</h4>
+      <p>학원 교재를 함께 복습하고, 어려워한 문제는 학생이 이해하기 쉬운 풀이로 다시 설명했습니다.</p>
+      <figure class="review">
+        <blockquote>“아이의 성향에 맞게 수업을 잘 해 주시고 계십니다.”</blockquote>
+        <blockquote>“아이가 학원선생님보다 풀이가 더 좋고 이해가 잘 된다고 하며 선생님을 잘 따르고 수업 시간을 길게 해도 힘들어하지 않습니다.”</blockquote>
+        <figcaption>학부모 후기 - 김과외</figcaption>
+      </figure>
+    </article>
+    <article class="student-case">
+      <h4>대치동 고3 수능 준비생 (2025, 미적분)</h4>
+      <p>강대모의고사X 등등 모의고사 컨텐츠들을 리뷰하며 문제의 풀이로부터 발상, 원리, 태도 및 배울 점 등을 이끌어내어 정리해 주었습니다. 9월 군대 전역 직후 급히 집중 과외를 맡았으나 모의고사에서 2~3등급을 오가던 학생이 1문제 차이 2등급까지 향상되었습니다.</p>
+    </article>
+  </div>
+</section>
+
+<section class="about-group" aria-labelledby="teaching-title">
+  <h3 id="teaching-title">강의 예시 영상</h3>
+  <div class="demo-list">
+    <article class="demo-clip">
+      <h4 class="demo-clip-title"><span>수리논술 주제특강 1편</span><a class="video-fallback" href="https://www.youtube.com/watch?v=vHlv_EWxO3o" target="_blank" rel="noopener noreferrer" aria-label="수리논술 주제특강 1편 YouTube에서 보기"><svg viewBox="0 0 24 18" width="22" height="16.5" aria-hidden="true" focusable="false"><rect width="24" height="18" rx="4" fill="#d92828"/><path d="M10 5.3 16.4 9 10 12.7Z" fill="#fff"/></svg></a></h4>
+      <iframe title="수리논술 주제특강 1편" data-youtube-src="https://www.youtube-nocookie.com/embed/vHlv_EWxO3o" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen hidden></iframe>
+    </article>
+    <article class="demo-clip">
+      <h4 class="demo-clip-title"><span>스타강사코리아 · 확률</span><a class="video-fallback" href="https://www.youtube.com/watch?v=8Xa20aIl0ao" target="_blank" rel="noopener noreferrer" aria-label="스타강사코리아 · 확률 YouTube에서 보기"><svg viewBox="0 0 24 18" width="22" height="16.5" aria-hidden="true" focusable="false"><rect width="24" height="18" rx="4" fill="#d92828"/><path d="M10 5.3 16.4 9 10 12.7Z" fill="#fff"/></svg></a></h4>
+      <iframe title="스타강사코리아 · 확률" data-youtube-src="https://www.youtube-nocookie.com/embed/8Xa20aIl0ao" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen hidden></iframe>
+    </article>
+  </div>
+</section>
+<section class="about-group" aria-labelledby="teaching-method-title">
+  <h3 id="teaching-method-title">수업 방식</h3>
+  <ul class="teaching-method">
+    <li><h4>교재 선정</h4><p>학생의 진도와 성취도를 살펴 함께 교재를 고릅니다.</p></li>
+    <li><h4>과제 부여</h4><p>실천할 수 있는 숙제량을 학생과 약속으로 정합니다.</p></li>
+    <li><h4>수업 내용 정리</h4><p>중요한 원리나 풀이 과정은 복습을 위해 정리합니다.</p></li>
+    <li><h4>수업 외 질의응답</h4><p>혼자 공부하다 궁금한 점이 생기면 수업 밖에서도 자유롭게 질문할 수 있습니다.</p></li>
+    <li><h4>수업 자료 제작</h4><p>자세한 문항 해설<a href="assets/files/1118.pdf" aria-label="문항 해설 예시 PDF">[예시]</a>이나 보충 문제<a href="assets/files/0918.pdf" aria-label="보충 문제 예시 PDF">[예시]</a> 등의 보조 자료를 제작합니다.</p></li>
+    <li><h4>학생별 자료 공유</h4><p>과제물과 다양한 자료를 학생 자료실에서 공유합니다.</p></li>
+  </ul>
+</section>
+</div></section>
+<section class="section contact" id="contact"><div class="wrap">
+  <div class="section-title"><h2>수업 문의</h2></div>
+  <div class="contact-panel">
+    <div><h3>연락처</h3><p>수업 상담과 시범과외를 운영합니다.</p></div>
+    <div class="contact-links">
+      <a class="button" href="tel:01056148685" data-copy-contact>
+        <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.6 3.5h2.7l1.4 4.1-1.9 1.9a13 13 0 0 0 5.7 5.7l1.9-1.9 4.1 1.4v2.7c0 1.7-1.5 3.1-3.2 2.9A16.2 16.2 0 0 1 3.7 6.7C3.5 5 4.9 3.5 6.6 3.5Z"/></svg>
+        <span>010-5614-8685</span>
+      </a>
+      <button class="button" type="button" data-copy-contact>
+        <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+        <span>sshs29hanul@naver.com</span>
+      </button>
+    </div>
+  </div>
+  <div class="fit-grid">
+    <section>
+      <h3>이런 도움이 될게요</h3>
+      <ul class="plain-list">
+        <li>개념 설명 안에 감춰진 원리까지 설명드리겠습니다.</li>
+        <li>정교하고 수준 높은 풀이를 제공드리겠습니다.</li>
+        <li>문제에서 배울 점을 추출하도록 도와드리겠습니다.</li>
+      </ul>
     </section>
-  </main>
-  <footer class="container footer">
-    <p>© <span id="y"></span>2026. 주하늘</p>
-  </footer>
+    <section>
+      <h3>이런 학생과 잘 맞아요</h3>
+      <ul class="plain-list">
+        <li>성실하고 진지하게 임할 수 있는 학생</li>
+        <li>기본기를 갖추고 높이 도약하고자 하는 학생</li>
+        <li>수학적 논의의 원리가 궁금하고 탐구가 즐거운 학생</li>
+      </ul>
+    </section>
+  </div>
+  <dl class="lesson-info">
+    <div><dt>수업 지역</dt><dd>강동구 중심 · 수도권</dd></div>
+    <div><dt>수업 형태</dt><dd>방문(온라인 / 그룹수업 가능)</dd></div>
+    <div><dt>지도 범위</dt><dd>창의/고입 · 고등 선행/내신 · 수능 · 수리논술</dd></div>
+  </dl>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <p>개인과외교습자 신고번호 · <span class="draft">입력 예정</span></p>
+  <p>교습비 · 학년/과목에 따라 협의</p>
+  <p>© 2026 주하늘</p>
+</div></footer>
+<div class="copy-notice" role="status" aria-atomic="true"></div>
 </body>
 </html>
