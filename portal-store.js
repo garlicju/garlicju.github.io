@@ -124,7 +124,17 @@
       if(!crypto.subtle)throw new Error('기록 암호화를 사용할 수 없는 환경입니다.');
       await oauthScript();
       const token=await new Promise((resolve,reject)=>{
-        const c=google.accounts.oauth2.initTokenClient({client_id:clientId,scope:'https://www.googleapis.com/auth/drive',callback:r=>r.error?reject(new Error(r.error)):resolve(r.access_token),error_callback:e=>reject(new Error(e.type||'Google 로그인 창 오류'))});
+        const c=google.accounts.oauth2.initTokenClient({
+          client_id:clientId,
+          scope:'https://www.googleapis.com/auth/drive',
+          callback:r=>r.error?reject(new Error(r.error)):resolve(r.access_token),
+          error_callback:e=>{
+            const message=e.type==='popup_failed_to_open'
+              ? 'Google 로그인 팝업이 차단되었습니다. 이 사이트의 팝업을 허용한 뒤 페이지를 새로고침하고 다시 시도해 주세요.'
+              : e.type||'Google 로그인 창 오류';
+            reject(new Error(message));
+          }
+        });
         c.requestAccessToken({prompt});
       });
       const store=new DriveStore(db,{clientId,folder:'',pass:''},token);
@@ -135,7 +145,14 @@
     }
     async folderInfo(folder){
       if(!/^[\w-]+$/.test(folder))throw new Error('공유 폴더 ID를 확인하세요.');
-      const root=await this.api('/files/'+encodeURIComponent(folder)+'?fields=id,name,mimeType,trashed,capabilities,owners(emailAddress,permissionId)&supportsAllDrives=true');
+      let root;
+      try{
+        root=await this.api('/files/'+encodeURIComponent(folder)+'?fields=id,name,mimeType,trashed,capabilities,owners(emailAddress,permissionId)&supportsAllDrives=true');
+      }catch(error){
+        if(error.status!==404)throw error;
+        error.message='Drive 폴더를 열 수 없습니다. 폴더에서 복사한 링크인지 확인하고, 현재 로그인한 Google 계정에 해당 폴더를 편집자로 공유해 주세요.';
+        throw error;
+      }
       if(root.mimeType!==FOLDER||root.trashed)throw new Error('지정한 항목은 사용할 수 있는 Drive 폴더가 아닙니다.');
       if(!root.capabilities?.canAddChildren)throw new Error('이 공유 폴더에 파일을 추가할 편집 권한이 없습니다.');
       return root;
@@ -162,10 +179,10 @@
       if(items.some(f=>f.name===MARKER))throw new Error('이미 등록된 폴더입니다. 다시 연결해 주세요.');
       if(items.some(f=>f.name===LOGS))throw new Error('기존 기록 폴더가 있지만 등록 표시가 없습니다. 이전 기록 키를 복구하기 전에는 새로 등록할 수 없습니다.');
       const marker={schema:'jh-math-room/v1',label:label.trim(),studentEmail:email,recordKey:b64(crypto.getRandomValues(new Uint8Array(32))),createdAt:new Date().toISOString()};
-      const saved=await this.create({name:MARKER,parents:[root.id],mimeType:'application/json'},new Blob([JSON.stringify(marker)],{type:'application/json'}));
-      for(const name of ['수업 자료','과제','과제 제출']){
+      for(const name of ['과제','질문']){
         if(!items.some(f=>f.name===name&&f.mimeType===FOLDER))await this.create({name,mimeType:FOLDER,parents:[root.id],appProperties:{actor:admin?'teacher':'student'}});
       }
+      const saved=await this.create({name:MARKER,parents:[root.id],mimeType:'application/json'},new Blob([JSON.stringify(marker)],{type:'application/json'}));
       return {folder:root.id,name:marker.label,studentEmail:marker.studentEmail,recordKey:marker.recordKey,markerId:saved.id};
     }
     async useRoom(room,admin=false){

@@ -10,6 +10,9 @@ const date=ms=>Number.isFinite(ms)?new Date(ms).toLocaleString('ko-KR',{year:'nu
 const size=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
 const emptyHTML=$('preview').innerHTML;
 let db,store,nodes=new Map(),events=[],current=ROOT,role='student',selection=new Set(),anchor=null,clipboard=null,history=[ROOT],historyIndex=0,opened=null,session=null,url=null,busy=false,ready=false;
+let entryBusy=false,loadingDialog=null;
+const loadingOverlay=$('portal-loading'),loadingText=$('portal-loading-text');
+const portalMain=document.querySelector('.portal-main'),portalHeader=document.querySelector('.bar');
 let profileData={},prepared=null,ink=null,inkSaved=true,viewTimer=null;let uploadTarget=ROOT,dragged=[],lastCheckpoint=0,openTask=null,checkpointInFlight=null,selectedDay=null,calendarMonth=null,calendarBounds=null,pendingWarning='',profileDays=new Map();
 const folder=k=>k===ROOT||nodes.get(k)?.kind==='folder';
 const task=k=>nodes.get(k)?.kind==='task';
@@ -39,6 +42,24 @@ function updateControls(){
  $('drive-btn').disabled=!ready||busy;$('back-btn').disabled=historyIndex<=0;$('forward-btn').disabled=historyIndex>=history.length-1;$('up-btn').disabled=current===ROOT;
  $('explorer-status').textContent=visible().length+'개 항목'+(a.length?' · '+a.length+'개 선택됨':'')+(clipboard?' · '+clipboard.ids.length+'개 '+(clipboard.cut?'잘라냄':'복사됨'):'');
 }
+function updateLoading(){
+ const loading=busy||entryBusy;
+ portalMain.inert=portalHeader.inert=$('context-menu').inert=loading;
+ portalMain.setAttribute('aria-busy',String(loading));
+ loadingOverlay.hidden=!loading;
+ if(loading)closeMenu();
+}
+function setLoadingDialog(dialog,message='처리 중…'){
+ if(loadingDialog)loadingDialog.querySelector('form').inert=false;
+ loadingDialog=dialog;
+ if(dialog)dialog.querySelector('form').inert=true;
+ (dialog||document.body).append(loadingOverlay);
+ loadingText.textContent=message;
+ updateLoading();
+}
+document.addEventListener('cancel',event=>{
+ if(event.target===loadingDialog)event.preventDefault();
+},true);
 async function refresh(){
  const data=await store.snapshot();nodes=new Map(data.nodes.map(n=>[n.id,n]));events=dedupe(data.events);profileData=await store.profile();
  if(role==='student'&&store.kind==='drive'){
@@ -49,10 +70,10 @@ async function refresh(){
  renderExplorer();renderHistory();if(openTask){const n=nodes.get(openTask.id);if(n){openTask=n;renderTaskStrip();updateViewerTime();}}if(data.warning)status(data.warning);
 }
 async function work(fn){
- if(!ready||busy)return;
- busy=true;updateControls();
+ if(!ready||busy||entryBusy)return;
+ busy=true;updateControls();updateLoading();
  try{await fn();}catch(e){fail(e);if(store?.kind==='drive'){try{await refresh();}catch{}}}
- finally{busy=false;updateControls();}
+ finally{busy=false;updateControls();updateLoading();}
 }
 const apply=async data=>{await store.apply(data);await refresh();};
 function clearSelection(){selection.clear();anchor=null;renderList();}
@@ -182,6 +203,7 @@ function requestTask(title,initial,parent,preselected=[],editing=false){
  return new Promise(resolve=>{
   const d=$('task-dialog'),form=$('task-form');$('task-dialog-title').textContent=title;
   $('task-name').value=initial.name||'';$('task-desc').value=initial.description||'';$('task-files').value='';$('task-files-label').hidden=editing;
+  $('task-desc').placeholder=role==='student'?'이 문제 풀어 주세요! 등':'문제집 쪽수, 풀어야 할 문제, 안내 사항 등';
   $('task-deadline-fields').hidden=role!=='teacher';$('task-deadline-date').disabled=$('task-deadline-time').disabled=role!=='teacher';const due=deadlineInfo(initial.deadline);$('task-deadline-date').value=due?.day||'';$('task-deadline-time').value=due?.clock||'23:59';
   $('task-files-info').textContent=preselected.length?preselected.map(f=>f.name).join(', '):'첨부 없이 저장할 수도 있습니다.';$('task-error').textContent='';d.returnValue='cancel';
   const submit=e=>{if(e.submitter?.value==='cancel')return;const n=$('task-name').value.trim();if(!validName(n)||uniqueName(parent,n,initial.id)!==n){e.preventDefault();$('task-error').textContent='올바른 제목을 입력하세요. 같은 제목이 이미 있는지 확인해 주세요.';}else if(role==='teacher'&&$('task-deadline-date').value&&!deadlineValue($('task-deadline-date').value,$('task-deadline-time').value)){e.preventDefault();$('task-error').textContent='유효한 마감 날짜와 시간을 입력하세요.';}};
@@ -197,7 +219,7 @@ function fileNodes(files,parent,group){
   if(!validName(file.name))throw new Error('지원하지 않는 파일 이름: '+file.name);
   const name=uniqueName(parent,file.name,null,used),now=Date.now(),n={id:id(),parent,kind:'file',name,mime:file.type||'application/octet-stream',size:file.size,blob:file,created:now,modified:now,actor:role};
   used.push(name);puts.push(n);const details={taskId:group.id,taskTitle:group.name};logs.push(event('upload',n,details));
-  if(role==='student'&&(validDeadline(group.deadline)||path(group.parent).some(k=>nameOf(k)==='과제 제출')))logs.push(event('submission',n,{...details,automatic:true}));
+  if(role==='student'&&(validDeadline(group.deadline)||path(group.parent).some(k=>['과제','과제 제출'].includes(nameOf(k)))))logs.push(event('submission',n,{...details,automatic:true}));
  }return {puts,logs};
 }
 async function newTask(parent=current,preselected=[]){
@@ -244,7 +266,34 @@ async function editMode(n){if(role!=='teacher'||!n)return;const d=$('mode-dialog
 $('mode-form').addEventListener('change',()=>{const a=new FormData($('mode-form')).get('mode')==='attack';$('minutes-field').hidden=!a;$('attack-minutes').disabled=$('attack-seconds').disabled=!a;validateAttackTime();});
 function validateAttackTime(){const m=$('attack-minutes'),s=$('attack-seconds');s.setCustomValidity(!s.disabled&&Number(m.value)*60+Number(s.value)<=0?'제한 시간은 1초 이상이어야 합니다.':'');}
 $('attack-minutes').addEventListener('input',validateAttackTime);$('attack-seconds').addEventListener('input',validateAttackTime);
-async function gate(n,setting,prepare){if(role!=='student'||setting.mode==='normal')return {ok:true,data:await prepare(()=>{})};const d=$('start-dialog'),b=$('start-btn');$('start-message').textContent=n.name+' 가 '+modes[setting.mode]+' 모드로 설정되어 있습니다. “시작”을 눌러 학습을 시작하세요.';$('prepare-status').textContent='이미지 변환 중';b.disabled=true;d.returnValue='cancel';let data=null,closed=false,error=null;const result=new Promise(r=>d.addEventListener('close',()=>{closed=true;r(d.returnValue==='start');},{once:true}));d.showModal();Promise.resolve().then(()=>prepare((i,t)=>{if(!closed)$('prepare-status').textContent='이미지 변환 중'+(t?' ('+i+'/'+t+')':'');})).then(x=>{if(closed){x?.dispose();return;}data=x;b.disabled=false;$('prepare-status').textContent='준비 완료';}).catch(e=>{error=e;if(!closed)d.close('error');});const ok=await result;if(error)throw error;if(!ok)data?.dispose();return {ok,data:ok?data:null};}
+async function gate(n,setting,prepare){
+ if(role!=='student'||setting.mode==='normal')return {ok:true,data:await prepare(()=>{})};
+ const dialog=$('start-dialog'),start=$('start-btn');
+ $('start-message').textContent=n.name+' 가 '+modes[setting.mode]+' 모드로 설정되어 있습니다. “시작”을 눌러 학습을 시작하세요.';
+ $('prepare-status').textContent='';
+ start.disabled=true;
+ dialog.returnValue='cancel';
+ const result=new Promise(resolve=>dialog.addEventListener('close',()=>resolve(dialog.returnValue==='start'),{once:true}));
+ dialog.showModal();
+ setLoadingDialog(dialog,'자료 준비 중…');
+ let data;
+ try{
+  data=await prepare((page,total)=>{
+   loadingText.textContent=total?'자료 준비 중… ('+page+'/'+total+')':'자료 준비 중…';
+  });
+ }catch(error){
+  dialog.close('error');
+  throw error;
+ }finally{
+  setLoadingDialog(null);
+ }
+ $('prepare-status').textContent='준비 완료';
+ start.disabled=false;
+ start.focus();
+ const ok=await result;
+ if(!ok)data?.dispose();
+ return {ok,data:ok?data:null};
+}
 function saveEvent(e){events=dedupe([...events,e]);}
 function updateViewerTime(){
  if(!openTask)return;
@@ -281,12 +330,37 @@ async function closeSession(reason='closed'){
  catch(e){if(store.kind==='local'){session=closing;throw e;}pendingWarning='Drive 저장 대기 · 다시 인증하거나 새로 연결하면 복구됩니다. '+e.message;status(pendingWarning);}
  saveEvent(record);
 }
-function clearMedia(){prepared?.dispose();prepared=null;ink=null;inkSaved=true;viewTimer=null;}
+const minZoom=50,maxZoom=300,zoomStep=25;
+let previewZoom=100;
+function setPreviewZoom(value){
+ const allowed=!ink&&(prepared?.kind==='image'||prepared?.kind==='pdf');
+ $('preview-zoom').hidden=!allowed;
+ const preview=$('preview');
+ const pages=allowed?preview.querySelector('.raster-pages'):null;
+ if(!pages){previewZoom=100;return;}
+ const zoom=Number.isFinite(value)?Math.min(maxZoom,Math.max(minZoom,Math.round(value))):previewZoom;
+ if(zoom!==previewZoom){
+  const page=pages.firstElementChild;
+  const pageLeft=()=>page.getBoundingClientRect().left-preview.getBoundingClientRect().left;
+  const x=(preview.clientWidth/2-pageLeft())/page.offsetWidth;
+  const y=(preview.scrollTop+preview.clientHeight/2)/pages.offsetHeight;
+  pages.style.setProperty('--preview-width',zoom+'%');
+  pages.style.setProperty('--preview-cap',zoom*10+'px');
+  preview.scrollLeft+=pageLeft()+x*page.offsetWidth-preview.clientWidth/2;
+  preview.scrollTop=y*pages.offsetHeight-preview.clientHeight/2;
+  previewZoom=zoom;
+ }
+ const input=$('preview-zoom-value');
+ if(input.value!==String(previewZoom))input.value=previewZoom;
+ $('preview-zoom-out').disabled=previewZoom===minZoom;
+ $('preview-zoom-in').disabled=previewZoom===maxZoom;
+}
+function clearMedia(){prepared?.dispose();prepared=null;ink=null;inkSaved=true;viewTimer=null;setPreviewZoom(100);}
 function pauseClock(s,now=Date.now()){if(!s||s.runningAt==null)return;s.spans?.push([s.runningAt,now]);s.activeBase=activeMs(s,now);s.runningAt=null;}
 function renderTaskStrip(){if(!openTask)return;const bundled=openTask.kind==='task';$('task-strip').hidden=false;const tabs=$('attachment-tabs');tabs.replaceChildren();tabs.hidden=!bundled;if(bundled){for(const n of attachments(openTask.id)){const b=el('button',n.name+(n.mode&&n.mode!=='normal'?' · '+modes[n.mode]:''),opened?.id===n.id?'active':'');b.type='button';b.title=n.name;b.onclick=()=>work(()=>openAttachment(n));tabs.append(b);}if(!attachments(openTask.id).length)tabs.append(el('span','첨부자료 없음','dialog-sub'));}$('task-description').textContent=openTask.description||'';$('task-description').hidden=!bundled||!openTask.description;$('attachment-add').hidden=$('attachment-remove').hidden=$('task-edit').hidden=!bundled;$('attachment-remove').disabled=!opened||opened.kind!=='file';$('mode-edit-btn').hidden=role!=='teacher'||(!opened&&bundled&&attachments(openTask.id).length>0);for(const k of ['ink-toggle','ink-undo','ink-save'])$(k).hidden=!ink;updateViewerTime();}
 function overview(){const v=$('preview');v.replaceChildren();const b=el('div',undefined,'task-overview');b.append(el('h2',openTask?.name||'자료'),el('p',openTask?.description||'첨부자료에서 학습할 파일을 선택하세요.'));if(openTask?.kind==='task'&&!attachments(openTask.id).length&&role==='student'&&!opened&&!session){const x=el('button','학습 시작','portal-btn primary-action');x.onclick=()=>work(()=>openAttachment(null));b.append(x);}v.append(b);}
 async function saveInk(){if(!ink||!prepared||inkSaved)return;const source=nodes.get(opened.annotationOf)||opened,old=children(source.parent).find(n=>n.annotationOf===source.id&&n.actor==='student');if(!old&&!ink.hasInk())return;const blob=await PortalMedia.annotatedPDF(prepared),now=Date.now(),n={...(old||{}),id:old?.id||id(),kind:'file',parent:source.parent,name:old?.name||uniqueName(source.parent,source.name.replace(/\.pdf$/i,'')+' - 풀이.pdf'),mime:'application/pdf',size:blob.size,blob,created:old?.created||now,modified:now,actor:'student',mode:'normal',annotationOf:source.id,replaceBlob:!!old};await apply({puts:[n],events:[event('upload',n),event('submission',n,{automatic:true})]});inkSaved=true;status('풀이 PDF를 저장했습니다.');}
-async function openAttachment(n){if(!openTask)return;const group=openTask,display=n||group,setting=modeOf(display);if(!n&&attachments(group.id).length)return;if(n&&opened?.id===n.id)return;await saveInk();const was=session?.runningAt!=null;pauseClock(session);pauseClock(viewTimer);let r;try{r=await gate(display,setting,async progress=>{if(!n)return null;const solved=role==='student'&&PortalMedia.isIPad()&&!n.annotationOf?children(n.parent).find(f=>f.annotationOf===n.id&&f.actor==='student'):null;const src=solved||n;return PortalMedia.prepare(src,await store.blob(src),progress);});}catch(e){if(was){session.runningAt=Date.now();if(viewTimer)viewTimer.runningAt=Date.now();}throw e;}if(!r.ok){if(was){session.runningAt=Date.now();if(viewTimer)viewTimer.runningAt=Date.now();}return;}clearMedia();opened=display;prepared=r.data;if(prepared){const editable=role==='student'&&PortalMedia.isIPad()&&prepared.kind==='pdf';const c=PortalMedia.mount(prepared,$('preview'),editable);if(editable){ink=c;ink.setPen(false);$('ink-toggle').setAttribute('aria-pressed','false');}}else overview();$('timer-block').hidden=role!=='student';if(role==='student'){const now=Date.now();if(!session)session={id:id(),taskId:group.id,taskTitle:group.name,fileId:group.id,fileName:group.name,actor:role,mode:'normal',target:0,started:now,activeBase:0,runningAt:now,spans:[],heartbeat:now};else session.runningAt=now;viewTimer={mode:setting.mode,target:setting.target,activeBase:0,runningAt:now};$('mode-label').textContent=setting.mode==='attack'?'타임어택 · 남은 시간':modes[setting.mode]+' · 현재 공부 시간';$('pause-btn').hidden=false;$('pause-btn').textContent='일시정지';checkpoint(true).catch(()=>{});tick();}renderTaskStrip();}
+async function openAttachment(n){if(!openTask)return;const group=openTask,display=n||group,setting=modeOf(display);if(!n&&attachments(group.id).length)return;if(n&&opened?.id===n.id)return;await saveInk();const was=session?.runningAt!=null;pauseClock(session);pauseClock(viewTimer);let r;try{r=await gate(display,setting,async progress=>{if(!n)return null;const solved=role==='student'&&PortalMedia.isIPad()&&!n.annotationOf?children(n.parent).find(f=>f.annotationOf===n.id&&f.actor==='student'):null;const src=solved||n;return PortalMedia.prepare(src,await store.blob(src),progress);});}catch(e){if(was){session.runningAt=Date.now();if(viewTimer)viewTimer.runningAt=Date.now();}throw e;}if(!r.ok){if(was){session.runningAt=Date.now();if(viewTimer)viewTimer.runningAt=Date.now();}return;}clearMedia();opened=display;prepared=r.data;if(prepared){const editable=role==='student'&&PortalMedia.isIPad()&&prepared.kind==='pdf';const c=PortalMedia.mount(prepared,$('preview'),editable);if(editable){ink=c;ink.setPen(false);$('ink-toggle').setAttribute('aria-pressed','false');}}else overview();$('preview').scrollTo(0,0);setPreviewZoom(100);$('timer-block').hidden=role!=='student';if(role==='student'){const now=Date.now();if(!session)session={id:id(),taskId:group.id,taskTitle:group.name,fileId:group.id,fileName:group.name,actor:role,mode:'normal',target:0,started:now,activeBase:0,runningAt:now,spans:[],heartbeat:now};else session.runningAt=now;viewTimer={mode:setting.mode,target:setting.target,activeBase:0,runningAt:now};$('mode-label').textContent=setting.mode==='attack'?'타임어택 · 남은 시간':modes[setting.mode]+' · 현재 공부 시간';$('pause-btn').hidden=false;$('pause-btn').textContent='일시정지';checkpoint(true).catch(()=>{});tick();}renderTaskStrip();}
 async function activate(n){if(!n)return;if(n.kind==='folder'){navigate(n.id);return;}if(busy||!ready)return;await work(async()=>{await closeFile('switch');if(matchMedia('(max-width:620px)').matches)collapsed(true);openTask=n;selectTab('preview');renderTaskStrip();overview();$('timer-block').hidden=true;if(n.kind==='task'){const fs=attachments(n.id);if(fs.length)await openAttachment(fs[0]);else if(role==='student')await openAttachment(null);}else{await openAttachment(n);if(!opened)await closeFile('cancel');}});}
 async function closeFile(reason='closed'){await saveInk();await closeSession(reason);clearMedia();opened=null;openTask=null;$('preview').innerHTML=emptyHTML;$('task-strip').hidden=true;$('timer-block').hidden=true;selectTab('profile');}
 async function togglePause(){if(!session||!viewTimer)return;const now=Date.now();if(session.runningAt==null){session.runningAt=viewTimer.runningAt=now;$('pause-btn').textContent='일시정지';}else{pauseClock(session,now);pauseClock(viewTimer,now);$('pause-btn').textContent='계속';}checkpoint(true).catch(()=>{});tick();}
@@ -381,6 +455,14 @@ $('ink-toggle').onclick=()=>{if(!ink)return;const on=$('ink-toggle').getAttribut
 $('ink-undo').onclick=()=>{if(ink){ink.undo();inkSaved=false;}};
 $('ink-save').onclick=()=>work(saveInk);
 $('preview').addEventListener('pointerdown',()=>{if(ink&&$('ink-toggle').getAttribute('aria-pressed')==='true')inkSaved=false;});
+$('preview-zoom-out').onclick=()=>setPreviewZoom(previewZoom-zoomStep);
+$('preview-zoom-reset').onclick=()=>setPreviewZoom(100);
+$('preview-zoom-in').onclick=()=>setPreviewZoom(previewZoom+zoomStep);
+const zoomInput=$('preview-zoom-value');
+zoomInput.onchange=()=>setPreviewZoom(zoomInput.valueAsNumber);
+zoomInput.onkeydown=e=>{
+ if(e.key==='Enter'){e.preventDefault();setPreviewZoom(zoomInput.valueAsNumber);zoomInput.blur();}
+};
 
 $('close-file-btn').onclick=()=>work(async()=>{await closeFile('finished');if(pendingWarning)status(pendingWarning);});
 $('pause-btn').onclick=()=>work(togglePause);
@@ -420,13 +502,14 @@ async function recoverSession(){
  const saved=await store.recover();const list=Array.isArray(saved)?saved:saved?[{session:saved}]:[];
  for(const p of list){if(session&&p.session?.id===session.id)continue;const record=p.final?p.event:p.session?.id&&Number.isFinite(p.session.heartbeat)?recordOf(p.session,p.session.heartbeat,'recovered'):null;if(!record)continue;try{await store.finish(record);saveEvent(record);}catch(e){pendingWarning='기록 동기화 대기 · '+e.message;status(pendingWarning);}}
 }
-let driveAuth=null,roomActive=null,entryBusy=false,adminMode=false,registrationTarget=null;
+let driveAuth=null,roomActive=null,adminMode=false,registrationTarget=null;
 const adminEmails=(window.PORTAL_CONFIG?.adminEmails||[]).map(x=>String(x).trim().toLowerCase()).filter(Boolean);
 const configuredClient=()=>String(window.PORTAL_CONFIG?.oauthClientId||'').trim();
 const secureOrigin=()=>location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname);
 function entryError(msg=''){$('entry-error').textContent=msg;}
 function setEntryBusy(value){
- entryBusy=value;for(const k of ['entry-connect','entry-demo','entry-admin-demo','entry-signout','entry-root','root-submit','register-submit','root-forget'])$(k).disabled=value;
+ entryBusy=value;for(const k of ['entry-connect','entry-signout','entry-root','root-submit','register-submit','root-forget'])$(k).disabled=value;
+ updateLoading();
 }
 function showWorkspace(){
  $('entry-screen').hidden=true;$('workspace').hidden=false;$('room-controls').hidden=false;document.body.classList.add('study-active');updateControls();
@@ -437,8 +520,8 @@ function showEntry(){
 function resetEntry(){
  showEntry();$('room-title').textContent='학생 자료실';$('room-subtitle').textContent='수업 자료 · 과제 · 학습 기록';$('source-badge').textContent='연결 전';
  $('entry-title').textContent='학생 자료실에 연결하기';$('entry-message').textContent='Google 계정으로 접속한 후 공유받은 Drive 폴더 링크를 입력하세요.';
- $('entry-account').hidden=true;$('entry-account').textContent='';$('entry-connect').hidden=false;$('entry-demo').hidden=false;$('entry-admin-demo').hidden=false;$('entry-signout').hidden=true;$('entry-root').hidden=true;
- if(!configuredClient())entryError('사이트 관리자가 Google OAuth 클라이언트 ID를 설정하면 자동 연결을 사용할 수 있습니다. 지금은 로컬 데모를 볼 수 있습니다.');
+ $('entry-account').hidden=true;$('entry-account').textContent='';$('entry-connect').hidden=false;$('entry-signout').hidden=true;$('entry-root').hidden=true;
+ if(!configuredClient())entryError('Google 로그인이 아직 설정되지 않았습니다. 사이트 관리자에게 문의해 주세요.');
  else if(!secureOrigin())entryError('Google Drive 연결은 HTTPS로 배포된 사이트 또는 localhost에서 이용해 주세요.');
  else entryError();
  $('entry-connect').disabled=!configuredClient()||!secureOrigin();
@@ -461,7 +544,7 @@ function showRootEntry(){
  showEntry();$('entry-title').textContent=adminMode?'학생 자료실 연결':'공유 폴더 연결';
  $('room-title').textContent=adminMode?'관리자 자료실':'학생 자료실';$('source-badge').textContent='Google Drive';
  $('entry-message').textContent=adminMode?'관리할 학생의 Drive 폴더 링크를 입력하세요. 관리자 연결은 이 브라우저에 기억하지 않습니다.':'선생님과 공유한 Drive 폴더 링크를 입력하세요. 연결에 성공하면 이 브라우저에 기억합니다.';
- $('entry-connect').hidden=true;$('entry-demo').hidden=true;$('entry-admin-demo').hidden=true;$('entry-root').hidden=false;$('entry-signout').hidden=false;$('entry-account').hidden=false;
+ $('entry-connect').hidden=true;$('entry-root').hidden=false;$('entry-signout').hidden=false;$('entry-account').hidden=false;
  $('entry-account').textContent=driveAuth.account.emailAddress+(adminMode?' · 관리자':' · 학생');
 }
 function promptRoot(initial='',message=''){
@@ -494,7 +577,7 @@ async function openRoom(room){
  showWorkspace();selectTab('profile');status(pendingWarning||(remembered?'자료실에 연결했습니다.':'연결했습니다. 이 브라우저에서는 폴더 링크를 기억하지 못했습니다.'));
 }
 async function entryAction(fn){
- if(entryBusy||!ready)return;
+ if(entryBusy||busy||!ready)return;
  setEntryBusy(true);entryError();
  try{await fn();}catch(e){entryError(e?.message||String(e));if(!$('workspace').hidden)status(e?.message||String(e));}
  finally{setEntryBusy(false);if(!configuredClient()||!secureOrigin())$('entry-connect').disabled=true;}
@@ -512,40 +595,32 @@ async function connectAccount(prompt='select_account'){
  }catch(e){$('entry-message').textContent='Google 계정으로 계속을 눌러 자료실을 연결하세요.';throw e;}
 }
 
-async function enterDemo(admin=false){
- await closeFile('demo');store=new LocalStore(db);await store.init();role=admin?'teacher':'student';roomActive=null;
- resetBrowser();await recoverSession();await refresh();
- $('room-title').textContent='학생 자료실';$('room-subtitle').textContent='수업 자료 · 과제 · 학습 기록';$('source-badge').textContent='로컬 데모';$('room-select-btn').hidden=true;$('drive-folder-link').hidden=true;$('reauth-btn').hidden=true;$('drive-btn').textContent='드라이브 연결';
- $('connection-note').textContent='이 브라우저에만 저장되는 시범 자료실입니다. 실제 학생의 개인정보나 민감한 파일은 올리지 마세요.';
- showWorkspace();selectTab('profile');status('로컬 자료실이 준비되었습니다.');
-}
 async function signOut(){
  await closeFile('disconnect');
  if(driveAuth){driveAuth.disconnect();driveAuth=null;}roomActive=null;registrationTarget=null;adminMode=false;store=new LocalStore(db);nodes.clear();events=[];resetBrowser();resetEntry();
 }
 $('entry-connect').onclick=()=>entryAction(()=>connectAccount());
-$('entry-demo').onclick=()=>entryAction(()=>enterDemo(false));$('entry-admin-demo').onclick=()=>entryAction(()=>enterDemo(true));
 $('entry-signout').onclick=()=>entryAction(signOut);
 $('entry-root').onclick=()=>{if(driveAuth&&!entryBusy)promptRoot(adminMode?'':cachedRoot());};
 $('root-forget').onclick=forgetRoot;
 $('root-cancel').onclick=()=>$('root-dialog').close();
 $('root-form').onsubmit=async e=>{
  e.preventDefault();if(entryBusy||!driveAuth)return;
- setEntryBusy(true);$('root-error').textContent='';
+ setEntryBusy(true);setLoadingDialog($('root-dialog'));$('root-error').textContent='';
  try{await connectRoot(parseFolderRoot($('root-input').value));}
  catch(err){$('root-error').textContent=err.message;entryError(err.message);}
- finally{setEntryBusy(false);}
+ finally{setEntryBusy(false);setLoadingDialog(null);}
 };
 $('register-cancel').onclick=()=>{$('register-dialog').close();promptRoot(adminMode?'':registrationTarget?.folder||'');};
 $('register-form').onsubmit=async e=>{
  e.preventDefault();if(entryBusy||!driveAuth||!registrationTarget)return;
- setEntryBusy(true);$('register-error').textContent='';
+ setEntryBusy(true);setLoadingDialog($('register-dialog'));$('register-error').textContent='';
  try{
   const room=await driveAuth.register({folder:registrationTarget.folder,label:$('room-label').value.trim(),studentEmail:$('register-student-email').value,admin:adminMode});
   await openRoom(room);$('register-dialog').close();registrationTarget=null;
   status('공유 폴더 등록 완료. 학생과 선생님 계정에 해당 폴더의 편집 권한을 부여해 주세요.');
  }catch(err){$('register-error').textContent=err.message;entryError(err.message);}
- finally{setEntryBusy(false);}
+ finally{setEntryBusy(false);setLoadingDialog(null);}
 };
 $('room-select-btn').onclick=()=>work(async()=>{
  const previous=roomActive?.folder;await closeFile('room-change');roomActive=null;promptRoot(adminMode?'':previous||cachedRoot());
