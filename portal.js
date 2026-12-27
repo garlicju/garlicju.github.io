@@ -513,8 +513,9 @@ let inviteAccepted=false;
 try{inviteAccepted=localStorage.getItem(inviteStorageKey)==='accepted';}catch{}
 function inviteIssue(){
  if(!secureOrigin()||!globalThis.crypto?.subtle)return '초대 코드 확인은 HTTPS 또는 localhost에서 이용해 주세요.';
- if(!/^[a-f0-9]{64}$/.test(invite?.digest||'')||!Number.isFinite(inviteCutoff))return '초대 코드가 아직 설정되지 않았습니다. 선생님에게 문의해 주세요.';
- if(Date.now()>=inviteCutoff)return '초대 코드 교체 시각이 지났습니다. 페이지를 새로고침한 뒤 선생님에게 새 코드를 확인해 주세요.';
+ if(!/^[a-f0-9]{64}$/.test(invite?.currentDigest||'')||
+    !/^[a-f0-9]{64}$/.test(invite?.nextDigest||'')||
+    !Number.isFinite(inviteCutoff))return '초대 코드가 아직 설정되지 않았습니다. 선생님에게 문의해 주세요.';
  return '';
 }
 async function acceptInvite(){
@@ -524,8 +525,8 @@ async function acceptInvite(){
  field.value='';
  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code));
  const digest=Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,'0')).join('');
- if(digest!==invite.digest)throw new Error('초대 코드가 일치하지 않습니다. 선생님에게 받은 코드를 확인해 주세요.');
- if(Date.now()>=inviteCutoff)throw new Error(inviteIssue());
+ const expected=Date.now()<inviteCutoff?invite.currentDigest:invite.nextDigest;
+ if(digest!==expected)throw new Error('초대 코드가 일치하지 않습니다. 선생님에게 받은 코드를 확인해 주세요.');
  inviteAccepted=true;
  let remembered=true;
  try{localStorage.setItem(inviteStorageKey,'accepted');}catch{remembered=false;}
@@ -552,7 +553,7 @@ function resetEntry(){
  if(!inviteAccepted){
   $('entry-title').textContent='학생 자료실에 연결하기';$('entry-message').textContent='선생님에게 받은 초대 코드를 입력해 주세요.';
   const rotation=$('invite-rotation');
-  rotation.textContent=Number.isFinite(inviteCutoff)?'다음 코드 교체 · '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'long',timeStyle:'medium',hourCycle:'h23'}).format(inviteCutoff)+' (한국 시간)':'';
+  rotation.textContent=Number.isFinite(inviteCutoff)?'코드 교체 시각 · '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'long',timeStyle:'medium',hourCycle:'h23'}).format(inviteCutoff)+' (한국 시간)':'';
   const issue=inviteIssue();
   $('invite-submit').disabled=!!issue;
   entryError(issue);
