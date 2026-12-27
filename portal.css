@@ -129,6 +129,11 @@
 .entry-card>p{color:var(--muted);font-size:.91rem}
 .entry-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
 .entry-actions .portal-btn{min-height:42px;padding-inline:17px}
+.entry-guide{margin-top:20px;padding:14px 16px;border:1px solid #dbe7ef;border-radius:10px;background:#f6fafc;text-align:left;font-size:.86rem;line-height:1.65}
+.entry-guide h3{margin:0 0 6px;color:var(--deep);font-size:.95rem}
+.entry-guide ol{margin:0;padding-inline-start:1.35em}
+.entry-guide li+li{margin-top:4px}
+.entry-guide p{margin:10px 0 0;color:var(--muted)}
 .entry-account{margin-top:12px;color:var(--deep);font-weight:700;font-size:.85rem;overflow-wrap:anywhere}
 .entry-rooms{display:grid;gap:8px;text-align:left;margin-top:20px}
 .room-choice{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #d3e3ee;background:#f7fbfe;border-radius:7px;text-align:left;color:var(--ink)}

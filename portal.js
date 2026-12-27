@@ -519,7 +519,8 @@ function showEntry(){
 }
 function resetEntry(){
  showEntry();$('room-title').textContent='학생 자료실';$('room-subtitle').textContent='수업 자료 · 과제 · 학습 기록';$('source-badge').textContent='연결 전';
- $('entry-title').textContent='학생 자료실에 연결하기';$('entry-message').textContent='Google 계정으로 접속한 후 공유받은 Drive 폴더 링크를 입력하세요.';
+ $('entry-title').textContent='학생 자료실에 연결하기';$('entry-message').textContent='수업 자료와 과제, 질문, 학습 기록을 확인할 수 있어요.';
+ $('entry-guide').hidden=false;
  $('entry-account').hidden=true;$('entry-account').textContent='';$('entry-connect').hidden=false;$('entry-signout').hidden=true;$('entry-root').hidden=true;
  if(!configuredClient())entryError('Google 로그인이 아직 설정되지 않았습니다. 사이트 관리자에게 문의해 주세요.');
  else if(!secureOrigin())entryError('Google Drive 연결은 HTTPS로 배포된 사이트 또는 localhost에서 이용해 주세요.');
@@ -544,6 +545,7 @@ function showRootEntry(){
  showEntry();$('entry-title').textContent=adminMode?'학생 자료실 연결':'공유 폴더 연결';
  $('room-title').textContent=adminMode?'관리자 자료실':'학생 자료실';$('source-badge').textContent='Google Drive';
  $('entry-message').textContent=adminMode?'관리할 학생의 Drive 폴더 링크를 입력하세요. 관리자 연결은 이 브라우저에 기억하지 않습니다.':'선생님과 공유한 Drive 폴더 링크를 입력하세요. 연결에 성공하면 이 브라우저에 기억합니다.';
+ $('entry-guide').hidden=adminMode;
  $('entry-connect').hidden=true;$('entry-root').hidden=false;$('entry-signout').hidden=false;$('entry-account').hidden=false;
  $('entry-account').textContent=driveAuth.account.emailAddress+(adminMode?' · 관리자':' · 학생');
 }
