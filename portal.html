@@ -14,14 +14,20 @@
   <div class="entry-card">
     <span class="entry-mark" aria-hidden="true">▤</span>
     <h2 id="entry-title">학생 자료실에 연결하기</h2>
-    <p id="entry-message">수업 자료와 과제, 질문, 학습 기록을 확인할 수 있어요.</p>
+    <p id="entry-message">선생님에게 받은 초대 코드를 입력해 주세요.</p>
+    <form id="entry-invite" class="entry-invite">
+      <label for="invite-code">초대 코드</label>
+      <input id="invite-code" type="password" required maxlength="128" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="invite-rotation">
+      <button id="invite-submit" class="portal-btn primary-action" type="submit" disabled>확인</button>
+      <p id="invite-rotation"></p>
+    </form>
     <div id="entry-account" class="entry-account" hidden></div>
-    <div id="entry-actions" class="entry-actions">
+    <div id="entry-actions" class="entry-actions" hidden>
       <button id="entry-connect" class="portal-btn primary-action" type="button">Google 계정으로 계속</button>
       <button id="entry-root" class="portal-btn primary-action" type="button" hidden>공유 폴더 연결</button><button id="entry-signout" class="portal-btn" type="button" hidden>계정 변경</button>
     </div>
     <p id="entry-error" class="form-error" role="status"></p>
-    <section id="entry-guide" class="entry-guide" aria-labelledby="entry-guide-title">
+    <section id="entry-guide" class="entry-guide" aria-labelledby="entry-guide-title" hidden>
       <h3 id="entry-guide-title">처음 이용할 때</h3>
       <ol>
         <li>내 Google Drive에 수업용 폴더를 하나 만들어요.</li>
@@ -30,6 +36,10 @@
       </ol>
       <p><strong>다음부터는</strong> 같은 브라우저에서 같은 Google 계정으로 로그인하면, 폴더 링크를 다시 입력할 필요 없이 자료실에 바로 연결돼요.</p>
     </section>
+    <nav class="entry-legal" aria-label="자료실 정책 및 약관">
+      <a class="portal-btn" href="privacy.html">개인정보처리방침</a>
+      <a class="portal-btn" href="terms.html">이용약관</a>
+    </nav>
   </div>
 </section>
 <div id="workspace" class="workspace" hidden>

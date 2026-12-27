@@ -298,20 +298,34 @@
       if(!fileId)fileId=(await this.create({name,parents:[this.logId]},blob)).id;
       this.recordIds.set(event.id,fileId);
     }
-    async checkpoint(s,e){
+    async savePending(key,value){
+      const sealed=await seal(value,this.config.pass);
       const tx=this.db.transaction('meta','readwrite'),complete=done(tx);
-      tx.objectStore('meta').put({id:'pending-'+this.key+':'+s.id,value:{session:s,event:e,final:false}});
-      await complete;if(e)await this.record(e,true);
+      tx.objectStore('meta').put({id:key,sealed});
+      await complete;
+    }
+    async checkpoint(s,e){
+      await this.savePending('pending-'+this.key+':'+s.id,{session:s,event:e,final:false});
+      if(e)await this.record(e,true);
     }
     async recover(){
       const rows=await rq(this.db.transaction('meta','readonly').objectStore('meta').getAll());
-      return rows.filter(x=>x.id.startsWith('pending-'+this.key+':')).map(x=>x.value);
+      return Promise.all(rows.filter(x=>x.id.startsWith('pending-'+this.key+':')).map(async row=>{
+        if(typeof row.sealed==='string')return unseal(row.sealed,this.config.pass);
+        // Upgrade pending checkpoints written before browser-side encryption.
+        const sealed=await seal(row.value,this.config.pass);
+        const tx=this.db.transaction('meta','readwrite'),complete=done(tx),meta=tx.objectStore('meta');
+        const current=await rq(meta.get(row.id));
+        if(current&&JSON.stringify(current.value)===JSON.stringify(row.value))meta.put({id:row.id,sealed});
+        await complete;
+        return row.value;
+      }));
     }
     async finish(e){
       const key='pending-'+this.key+':'+e.id;
-      let tx=this.db.transaction('meta','readwrite'),complete=done(tx);tx.objectStore('meta').put({id:key,value:{event:e,final:true}});await complete;
+      await this.savePending(key,{event:e,final:true});
       await this.record(e,true);
-      tx=this.db.transaction('meta','readwrite');complete=done(tx);tx.objectStore('meta').delete(key);await complete;
+      const tx=this.db.transaction('meta','readwrite'),complete=done(tx);tx.objectStore('meta').delete(key);await complete;
     }
     disconnect(){if(this.token)google.accounts.oauth2.revoke(this.token,()=>{});this.token=null;this.config.pass='';}
   }

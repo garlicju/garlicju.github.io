@@ -506,6 +506,33 @@ let driveAuth=null,roomActive=null,adminMode=false,registrationTarget=null;
 const adminEmails=(window.PORTAL_CONFIG?.adminEmails||[]).map(x=>String(x).trim().toLowerCase()).filter(Boolean);
 const configuredClient=()=>String(window.PORTAL_CONFIG?.oauthClientId||'').trim();
 const secureOrigin=()=>location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname);
+const invite=window.PORTAL_CONFIG?.invite;
+const inviteCutoff=Date.parse(invite?.nextRotation);
+const inviteStorageKey='jh-math-portal-invite-v1';
+let inviteAccepted=false;
+try{inviteAccepted=localStorage.getItem(inviteStorageKey)==='accepted';}catch{}
+function inviteIssue(){
+ if(!secureOrigin()||!globalThis.crypto?.subtle)return '초대 코드 확인은 HTTPS 또는 localhost에서 이용해 주세요.';
+ if(!/^[a-f0-9]{64}$/.test(invite?.digest||'')||!Number.isFinite(inviteCutoff))return '초대 코드가 아직 설정되지 않았습니다. 선생님에게 문의해 주세요.';
+ if(Date.now()>=inviteCutoff)return '초대 코드 교체 시각이 지났습니다. 페이지를 새로고침한 뒤 선생님에게 새 코드를 확인해 주세요.';
+ return '';
+}
+async function acceptInvite(){
+ const issue=inviteIssue();
+ if(issue)throw new Error(issue);
+ const field=$('invite-code'),code=field.value.trim();
+ field.value='';
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code));
+ const digest=Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,'0')).join('');
+ if(digest!==invite.digest)throw new Error('초대 코드가 일치하지 않습니다. 선생님에게 받은 코드를 확인해 주세요.');
+ if(Date.now()>=inviteCutoff)throw new Error(inviteIssue());
+ inviteAccepted=true;
+ let remembered=true;
+ try{localStorage.setItem(inviteStorageKey,'accepted');}catch{remembered=false;}
+ resetEntry();
+ if(!remembered&&configuredClient())entryError('이 브라우저에서는 초대 코드 확인 상태를 저장할 수 없습니다. 다음 방문 시 다시 입력해 주세요.');
+ $('entry-connect').focus();
+}
 function entryError(msg=''){$('entry-error').textContent=msg;}
 function setEntryBusy(value){
  entryBusy=value;for(const k of ['entry-connect','entry-signout','entry-root','root-submit','register-submit','root-forget'])$(k).disabled=value;
@@ -519,9 +546,19 @@ function showEntry(){
 }
 function resetEntry(){
  showEntry();$('room-title').textContent='학생 자료실';$('room-subtitle').textContent='수업 자료 · 과제 · 학습 기록';$('source-badge').textContent='연결 전';
- $('entry-title').textContent='학생 자료실에 연결하기';$('entry-message').textContent='수업 자료와 과제, 질문, 학습 기록을 확인할 수 있어요.';
- $('entry-guide').hidden=false;
+ $('entry-invite').hidden=inviteAccepted;$('entry-actions').hidden=!inviteAccepted;
+ $('entry-guide').hidden=!inviteAccepted;
  $('entry-account').hidden=true;$('entry-account').textContent='';$('entry-connect').hidden=false;$('entry-signout').hidden=true;$('entry-root').hidden=true;
+ if(!inviteAccepted){
+  $('entry-title').textContent='학생 자료실에 연결하기';$('entry-message').textContent='선생님에게 받은 초대 코드를 입력해 주세요.';
+  const rotation=$('invite-rotation');
+  rotation.textContent=Number.isFinite(inviteCutoff)?'다음 코드 교체 · '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'long',timeStyle:'medium',hourCycle:'h23'}).format(inviteCutoff)+' (한국 시간)':'';
+  const issue=inviteIssue();
+  $('invite-submit').disabled=!!issue;
+  entryError(issue);
+  return;
+ }
+ $('entry-title').textContent='학생 자료실에 연결하기';$('entry-message').textContent='수업 자료와 과제, 질문, 학습 기록을 확인할 수 있어요.';
  if(!configuredClient())entryError('Google 로그인이 아직 설정되지 않았습니다. 사이트 관리자에게 문의해 주세요.');
  else if(!secureOrigin())entryError('Google Drive 연결은 HTTPS로 배포된 사이트 또는 localhost에서 이용해 주세요.');
  else entryError();
@@ -585,7 +622,7 @@ async function entryAction(fn){
  finally{setEntryBusy(false);if(!configuredClient()||!secureOrigin())$('entry-connect').disabled=true;}
 }
 async function connectAccount(prompt='select_account'){
- if(!configuredClient()||!secureOrigin()){resetEntry();return;}
+ if(!inviteAccepted||!configuredClient()||!secureOrigin()){resetEntry();return;}
  $('entry-message').textContent='Google 계정을 확인하는 중입니다…';
  try{
   driveAuth=await DriveStore.authorize(db,configuredClient(),prompt);
@@ -602,6 +639,7 @@ async function signOut(){
  if(driveAuth){driveAuth.disconnect();driveAuth=null;}roomActive=null;registrationTarget=null;adminMode=false;store=new LocalStore(db);nodes.clear();events=[];resetBrowser();resetEntry();
 }
 $('entry-connect').onclick=()=>entryAction(()=>connectAccount());
+$('entry-invite').onsubmit=e=>{e.preventDefault();if(!inviteAccepted)entryAction(acceptInvite);};
 $('entry-signout').onclick=()=>entryAction(signOut);
 $('entry-root').onclick=()=>{if(driveAuth&&!entryBusy)promptRoot(adminMode?'':cachedRoot());};
 $('root-forget').onclick=forgetRoot;
@@ -642,6 +680,6 @@ setInterval(tick,250);
  db=await dbOpen();store=new LocalStore(db);ready=true;resetEntry();updateControls();
  // Existing Google authorization may allow immediate cached-folder access. A popup blocked by
  // the browser is handled by the explicit continuation button, without saving tokens.
- if(configuredClient()&&secureOrigin())await entryAction(()=>connectAccount(''));
+ if(inviteAccepted&&configuredClient()&&secureOrigin())await entryAction(()=>connectAccount(''));
 }catch(e){entryError(e?.message||String(e));updateControls();}})();
 })();
